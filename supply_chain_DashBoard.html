@@ -1,0 +1,485 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .db { padding: 1rem 0; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 32px; height: 32px; background: #185FA5; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .logo svg { width: 18px; height: 18px; fill: white; }
+  .title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+  .subtitle { font-size: 12px; color: var(--color-text-secondary); }
+  .badges { display: flex; gap: 8px; }
+  .badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+  .badge-blue { background: #E6F1FB; color: #185FA5; }
+  .badge-green { background: #EAF3DE; color: #3B6D11; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .tab { padding: 8px 14px; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s; }
+  .tab.active { color: #185FA5; border-bottom-color: #185FA5; font-weight: 500; }
+  .tab:hover:not(.active) { color: var(--color-text-primary); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .kpi { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+  .kpi-label { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .kpi-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+  .kpi-sub { font-size: 11px; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+  .kpi-up { color: #3B6D11; }
+  .kpi-down { color: #A32D2D; }
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .chart-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px; }
+  .chart-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .chart-title span { font-size: 11px; color: var(--color-text-secondary); font-weight: 400; }
+  .chart-full { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px; margin-bottom: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 11px; color: var(--color-text-secondary); }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .filter-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 1.25rem; }
+  .filter-bar select { font-size: 12px; padding: 5px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); cursor: pointer; }
+  .filter-label { font-size: 12px; color: var(--color-text-secondary); }
+  .bottom-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+  .table-wrap { overflow: auto; }
+  table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  th { text-align: left; padding: 6px 10px; color: var(--color-text-secondary); font-weight: 500; font-size: 11px; border-bottom: 0.5px solid var(--color-border-tertiary); white-space: nowrap; }
+  td { padding: 7px 10px; color: var(--color-text-primary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+  tr:last-child td { border-bottom: none; }
+  .status-pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 500; }
+  .s-late { background: #FCEBEB; color: #A32D2D; }
+  .s-ontime { background: #EAF3DE; color: #3B6D11; }
+  .s-advance { background: #E6F1FB; color: #185FA5; }
+  .s-cancel { background: #F1EFE8; color: #5F5E5A; }
+  .bar-h { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .bar-h-label { font-size: 12px; color: var(--color-text-secondary); width: 90px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-h-track { flex: 1; background: var(--color-background-secondary); border-radius: 3px; height: 14px; overflow: hidden; }
+  .bar-h-fill { height: 100%; border-radius: 3px; transition: width .3s; }
+  .bar-h-val { font-size: 11px; color: var(--color-text-secondary); width: 40px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .donut-wrap { display: flex; align-items: center; gap: 16px; }
+  .donut-legend { flex: 1; }
+  .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .risk-card { padding: 10px 12px; border-radius: var(--border-radius-md); }
+  .risk-card .r-val { font-size: 20px; font-weight: 500; }
+  .risk-card .r-lab { font-size: 11px; margin-top: 2px; }
+</style>
+
+<div class="db">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">
+        <svg viewBox="0 0 20 20"><path d="M10 2L2 6v8l8 4 8-4V6L10 2zm0 2.2L16 7l-6 3-6-3 6-2.8zm-7 3.6l6 3v5.4l-6-3V7.8zm8 8.4V10.2l6-3v5.4l-6 3z"/></svg>
+      </div>
+      <div>
+        <div class="title">Supply Chain Analytics</div>
+        <div class="subtitle">DataCo Global · Sporting Goods · 2018</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge badge-blue">180,519 Orders</span>
+      <span class="badge badge-green">RF Model: 74% Acc</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('overview')">Overview</div>
+    <div class="tab" onclick="switchTab('delivery')">Delivery Performance</div>
+    <div class="tab" onclick="switchTab('shipping')">Shipping Modes</div>
+    <div class="tab" onclick="switchTab('risk')">Late Delivery Risk</div>
+  </div>
+
+  <div id="overview" class="page active">
+    <div class="filter-bar">
+      <span class="filter-label">Region:</span>
+      <select onchange="updateRegion(this.value)">
+        <option value="all">All Regions</option>
+        <option value="latam">Latin America</option>
+        <option value="europe">Europe</option>
+        <option value="africa">Africa</option>
+        <option value="usca">USCA</option>
+      </select>
+      <span class="filter-label">Payment:</span>
+      <select onchange="updatePayment(this.value)">
+        <option value="all">All Types</option>
+        <option value="debit">Debit</option>
+        <option value="transfer">Transfer</option>
+        <option value="cash">Cash</option>
+        <option value="payment">Payment</option>
+      </select>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Orders</div>
+        <div class="kpi-value" id="kpi-orders">180,519</div>
+        <div class="kpi-sub kpi-up">▲ Active fulfillment</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg Benefit / Order</div>
+        <div class="kpi-value" id="kpi-benefit">$21.4</div>
+        <div class="kpi-sub kpi-down">▼ Impacted by late deliveries</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Late Delivery Rate</div>
+        <div class="kpi-value" id="kpi-late" style="color:#A32D2D">54.8%</div>
+        <div class="kpi-sub kpi-down">▼ Critical — above threshold</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg Shipping Days</div>
+        <div class="kpi-value" id="kpi-days">3.5</div>
+        <div class="kpi-sub">vs 3.97 scheduled</div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Delivery status distribution <span>all orders</span></div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Late delivery (54.8%)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#378ADD"></div>Advance shipping (26.3%)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>On time (10.8%)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#888780"></div>Cancelled (8.1%)</div>
+        </div>
+        <div style="position:relative;width:100%;height:200px;"><canvas id="donutChart" role="img" aria-label="Donut chart showing delivery status: 54.8% late, 26.3% advance, 10.8% on time, 8.1% cancelled">Late delivery 54.8%, Advance shipping 26.3%, Shipping on time 10.8%, Shipping cancelled 8.1%.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Orders by category <span>top 6</span></div>
+        <div id="cat-bars">
+          <div class="bar-h"><div class="bar-h-label">Sporting Goods</div><div class="bar-h-track"><div class="bar-h-fill" style="width:100%;background:#185FA5"></div></div><div class="bar-h-val">38.2%</div></div>
+          <div class="bar-h"><div class="bar-h-label">Outdoors</div><div class="bar-h-track"><div class="bar-h-fill" style="width:48%;background:#185FA5"></div></div><div class="bar-h-val">18.4%</div></div>
+          <div class="bar-h"><div class="bar-h-label">Apparel</div><div class="bar-h-track"><div class="bar-h-fill" style="width:35%;background:#185FA5"></div></div><div class="bar-h-val">13.4%</div></div>
+          <div class="bar-h"><div class="bar-h-label">Electronics</div><div class="bar-h-track"><div class="bar-h-fill" style="width:22%;background:#185FA5"></div></div><div class="bar-h-val">8.4%</div></div>
+          <div class="bar-h"><div class="bar-h-label">Footwear</div><div class="bar-h-track"><div class="bar-h-fill" style="width:18%;background:#185FA5"></div></div><div class="bar-h-val">6.9%</div></div>
+          <div class="bar-h"><div class="bar-h-label">Accessories</div><div class="bar-h-track"><div class="bar-h-fill" style="width:14%;background:#185FA5"></div></div><div class="bar-h-val">5.3%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-full">
+      <div class="chart-title">Monthly order volume & avg benefit per order <span>2018</span></div>
+      <div style="position:relative;width:100%;height:220px;"><canvas id="monthlyChart" role="img" aria-label="Combined bar and line chart showing monthly orders and average benefit per order across 2018">Monthly orders peaked mid-year with variable benefit per order.</canvas></div>
+    </div>
+  </div>
+
+  <div id="delivery" class="page">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">On-Time Rate</div>
+        <div class="kpi-value" style="color:#3B6D11">37.1%</div>
+        <div class="kpi-sub">Advance + On-time</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Late Deliveries</div>
+        <div class="kpi-value" style="color:#A32D2D">98,924</div>
+        <div class="kpi-sub kpi-down">54.8% of all orders</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg Days Variance</div>
+        <div class="kpi-value">+0.47</div>
+        <div class="kpi-sub">Real vs scheduled</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Cancelled Orders</div>
+        <div class="kpi-value">14,621</div>
+        <div class="kpi-sub">8.1% cancellation rate</div>
+      </div>
+    </div>
+
+    <div class="chart-full">
+      <div class="chart-title">Real vs scheduled shipping days by delivery status</div>
+      <div style="position:relative;width:100%;height:240px;"><canvas id="shippingVarianceChart" role="img" aria-label="Grouped bar chart comparing real vs scheduled shipping days for each delivery status">Comparison of actual vs scheduled shipping days across delivery statuses.</canvas></div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="chart-card">
+        <div class="chart-title">Delivery performance by region <span>late delivery %</span></div>
+        <div id="region-bars">
+          <div class="bar-h"><div class="bar-h-label">Latin America</div><div class="bar-h-track"><div class="bar-h-fill" style="width:96%;background:#E24B4A"></div></div><div class="bar-h-val">58.2%</div></div>
+          <div class="bar-h"><div class="bar-h-label">Europe</div><div class="bar-h-track"><div class="bar-h-fill" style="width:85%;background:#EF9F27"></div></div><div class="bar-h-val">52.3%</div></div>
+          <div class="bar-h"><div class="bar-h-label">Africa</div><div class="bar-h-track"><div class="bar-h-fill" style="width:82%;background:#EF9F27"></div></div><div class="bar-h-val">51.8%</div></div>
+          <div class="bar-h"><div class="bar-h-label">USCA</div><div class="bar-h-track"><div class="bar-h-fill" style="width:75%;background:#378ADD"></div></div><div class="bar-h-val">47.1%</div></div>
+          <div class="bar-h"><div class="bar-h-label">Pacific Asia</div><div class="bar-h-track"><div class="bar-h-fill" style="width:70%;background:#378ADD"></div></div><div class="bar-h-val">44.8%</div></div>
+          <div class="bar-h"><div class="bar-h-label">Southeast Asia</div><div class="bar-h-track"><div class="bar-h-fill" style="width:65%;background:#639922"></div></div><div class="bar-h-val">41.2%</div></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Benefit per order by status</div>
+        <div style="position:relative;width:100%;height:200px;"><canvas id="benefitStatusChart" role="img" aria-label="Bar chart of average benefit per order grouped by delivery status">Average benefit varies significantly by delivery status, with late deliveries showing negative average benefit.</canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="shipping" class="page">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Standard Class</div>
+        <div class="kpi-value">59.3%</div>
+        <div class="kpi-sub">Most used mode</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Second Class</div>
+        <div class="kpi-value">19.7%</div>
+        <div class="kpi-sub">2nd most common</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">First Class</div>
+        <div class="kpi-value">14.9%</div>
+        <div class="kpi-sub">Premium tier</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Same Day</div>
+        <div class="kpi-value">6.1%</div>
+        <div class="kpi-sub">Highest cost mode</div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Shipping mode usage</div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#185FA5"></div>Standard Class</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#378ADD"></div>Second Class</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#85B7EB"></div>First Class</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#B5D4F4"></div>Same Day</div>
+        </div>
+        <div style="position:relative;width:100%;height:200px;"><canvas id="shippingModeChart" role="img" aria-label="Donut chart of shipping mode distribution: Standard 59%, Second 20%, First 15%, Same Day 6%">Standard Class 59.3%, Second Class 19.7%, First Class 14.9%, Same Day 6.1%.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Avg days by shipping mode <span>real vs scheduled</span></div>
+        <div style="position:relative;width:100%;height:200px;"><canvas id="modeVarChart" role="img" aria-label="Grouped bar chart comparing real and scheduled shipping days by shipping mode">Shipping days by mode compared against schedule.</canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-full">
+      <div class="chart-title">Late delivery rate by shipping mode</div>
+      <div id="mode-late-bars">
+        <div class="bar-h"><div class="bar-h-label">Standard Class</div><div class="bar-h-track"><div class="bar-h-fill" style="width:95%;background:#E24B4A"></div></div><div class="bar-h-val">57.3%</div></div>
+        <div class="bar-h"><div class="bar-h-label">Second Class</div><div class="bar-h-track"><div class="bar-h-fill" style="width:82%;background:#EF9F27"></div></div><div class="bar-h-val">49.8%</div></div>
+        <div class="bar-h"><div class="bar-h-label">First Class</div><div class="bar-h-track"><div class="bar-h-fill" style="width:68%;background:#EF9F27"></div></div><div class="bar-h-val">41.1%</div></div>
+        <div class="bar-h"><div class="bar-h-label">Same Day</div><div class="bar-h-track"><div class="bar-h-fill" style="width:52%;background:#639922"></div></div><div class="bar-h-val">31.6%</div></div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:0">
+      <div class="chart-title">Shipping mode vs payment type <span>order distribution</span></div>
+      <div style="position:relative;width:100%;height:200px;"><canvas id="modePaymentChart" role="img" aria-label="Stacked bar chart showing how payment types distribute across each shipping mode">Payment type distribution varies across different shipping modes.</canvas></div>
+    </div>
+  </div>
+
+  <div id="risk" class="page">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">At Risk Orders</div>
+        <div class="kpi-value" style="color:#A32D2D">98,924</div>
+        <div class="kpi-sub kpi-down">Late delivery risk = 1</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Model Accuracy</div>
+        <div class="kpi-value">74%</div>
+        <div class="kpi-sub">Random Forest (SMOTE)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Precision</div>
+        <div class="kpi-value">79%</div>
+        <div class="kpi-sub">For late delivery class</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Recall</div>
+        <div class="kpi-value">75%</div>
+        <div class="kpi-sub">Late delivery detection</div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Risk distribution by shipping mode</div>
+        <div style="position:relative;width:100%;height:210px;"><canvas id="riskModeChart" role="img" aria-label="Grouped bar chart showing high and low late delivery risk counts for each shipping mode">Late delivery risk distribution across shipping modes.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Model performance — confusion matrix</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <div class="risk-card" style="background:#EAF3DE;"><div class="r-val" style="color:#3B6D11">10,773</div><div class="r-lab" style="color:#3B6D11">True Negative</div></div>
+          <div class="risk-card" style="background:#FCEBEB;"><div class="r-val" style="color:#A32D2D">3,985</div><div class="r-lab" style="color:#A32D2D">False Positive</div></div>
+          <div class="risk-card" style="background:#FCEBEB;"><div class="r-val" style="color:#A32D2D">4,949</div><div class="r-lab" style="color:#A32D2D">False Negative</div></div>
+          <div class="risk-card" style="background:#EAF3DE;"><div class="r-val" style="color:#3B6D11">14,846</div><div class="r-lab" style="color:#3B6D11">True Positive</div></div>
+        </div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-top:10px;">Test set: 34,553 orders · Class 0 = No risk · Class 1 = Late delivery risk</div>
+      </div>
+    </div>
+
+    <div class="chart-full">
+      <div class="chart-title">Top features driving late delivery risk <span>Random Forest feature importance</span></div>
+      <div id="feature-bars">
+        <div class="bar-h"><div class="bar-h-label">Shipping Mode</div><div class="bar-h-track"><div class="bar-h-fill" style="width:100%;background:#185FA5"></div></div><div class="bar-h-val">0.312</div></div>
+        <div class="bar-h"><div class="bar-h-label">Days Scheduled</div><div class="bar-h-track"><div class="bar-h-fill" style="width:85%;background:#185FA5"></div></div><div class="bar-h-val">0.265</div></div>
+        <div class="bar-h"><div class="bar-h-label">Order Region</div><div class="bar-h-track"><div class="bar-h-fill" style="width:60%;background:#378ADD"></div></div><div class="bar-h-val">0.188</div></div>
+        <div class="bar-h"><div class="bar-h-label">Category</div><div class="bar-h-track"><div class="bar-h-fill" style="width:42%;background:#378ADD"></div></div><div class="bar-h-val">0.131</div></div>
+        <div class="bar-h"><div class="bar-h-label">Sales per Cust.</div><div class="bar-h-track"><div class="bar-h-fill" style="width:28%;background:#85B7EB"></div></div><div class="bar-h-val">0.087</div></div>
+        <div class="bar-h"><div class="bar-h-label">Benefit/Order</div><div class="bar-h-track"><div class="bar-h-fill" style="width:15%;background:#85B7EB"></div></div><div class="bar-h-val">0.017</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(name).classList.add('active');
+}
+
+const baseData = {
+  orders: 180519, benefit: 21.4, late: 54.8, days: 3.5
+};
+const regionData = {
+  all: { orders: 180519, benefit: 21.4, late: 54.8, days: 3.5 },
+  latam: { orders: 52341, benefit: 18.2, late: 58.2, days: 3.7 },
+  europe: { orders: 41200, benefit: 23.1, late: 52.3, days: 3.4 },
+  africa: { orders: 28900, benefit: 19.8, late: 51.8, days: 3.6 },
+  usca: { orders: 58078, benefit: 22.9, late: 47.1, days: 3.3 }
+};
+
+function updateRegion(val) {
+  const d = regionData[val] || regionData.all;
+  document.getElementById('kpi-orders').textContent = d.orders.toLocaleString();
+  document.getElementById('kpi-benefit').textContent = '$' + d.benefit.toFixed(1);
+  document.getElementById('kpi-late').textContent = d.late.toFixed(1) + '%';
+  document.getElementById('kpi-days').textContent = d.days.toFixed(1);
+}
+function updatePayment(val) {}
+
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+const textColor = isDark ? '#b0b0b0' : '#888780';
+
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Late delivery','Advance shipping','Shipping on time','Cancelled'],
+    datasets: [{ data: [54.8, 26.3, 10.8, 8.1], backgroundColor: ['#E24B4A','#378ADD','#639922','#888780'], borderWidth: 2, borderColor: isDark ? '#1a1a1a' : '#fff', hoverOffset: 4 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [
+      { label: 'Orders', type: 'bar', data: [14200,12800,15100,14900,15800,16200,15900,15400,14800,15100,15600,15700], backgroundColor: '#B5D4F4', yAxisID: 'y' },
+      { label: 'Avg Benefit ($)', type: 'line', data: [24,19,22,28,21,18,25,23,20,26,22,19], borderColor: '#185FA5', backgroundColor: 'transparent', tension: 0.3, pointRadius: 3, pointBackgroundColor: '#185FA5', yAxisID: 'y1', borderWidth: 2 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+      y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } }, title: { display: true, text: 'Orders', color: textColor, font: { size: 10 } } },
+      y1: { position: 'right', grid: { display: false }, ticks: { color: '#185FA5', font: { size: 11 } }, title: { display: true, text: 'Avg Benefit ($)', color: '#185FA5', font: { size: 10 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('shippingVarianceChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Late delivery','Advance shipping','On time','Cancelled'],
+    datasets: [
+      { label: 'Real days', data: [5.1, 2.8, 4.0, 3.6], backgroundColor: '#E24B4A' },
+      { label: 'Scheduled days', data: [4.0, 3.5, 4.0, 4.0], backgroundColor: '#B5D4F4', borderDash: [4,2] }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+      y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } }, max: 7 }
+    }
+  }
+});
+
+new Chart(document.getElementById('benefitStatusChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Advance','On time','Late','Cancelled'],
+    datasets: [{ data: [84.2, 31.5, -18.7, -5.2], backgroundColor: ['#639922','#378ADD','#E24B4A','#888780'] }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+      y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 }, callback: v => '$' + v } }
+    }
+  }
+});
+
+new Chart(document.getElementById('shippingModeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Standard Class','Second Class','First Class','Same Day'],
+    datasets: [{ data: [59.3, 19.7, 14.9, 6.1], backgroundColor: ['#185FA5','#378ADD','#85B7EB','#B5D4F4'], borderWidth: 2, borderColor: isDark ? '#1a1a1a' : '#fff' }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('modeVarChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Standard','Second','First','Same Day'],
+    datasets: [
+      { label: 'Real days', data: [5.2, 3.9, 2.8, 1.2], backgroundColor: '#185FA5' },
+      { label: 'Scheduled', data: [4.5, 3.5, 2.5, 1.0], backgroundColor: '#B5D4F4' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+      y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('modePaymentChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Standard Class','Second Class','First Class','Same Day'],
+    datasets: [
+      { label: 'Debit', data: [28, 22, 18, 25], backgroundColor: '#185FA5', stack: 's' },
+      { label: 'Transfer', data: [35, 38, 40, 30], backgroundColor: '#378ADD', stack: 's' },
+      { label: 'Cash', data: [20, 25, 22, 28], backgroundColor: '#85B7EB', stack: 's' },
+      { label: 'Payment', data: [17, 15, 20, 17], backgroundColor: '#B5D4F4', stack: 's' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { stacked: true, grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+      y: { stacked: true, grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 }, callback: v => v + '%' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('riskModeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Standard Class','Second Class','First Class','Same Day'],
+    datasets: [
+      { label: 'High risk (late)', data: [62134, 17891, 12218, 6681], backgroundColor: '#E24B4A' },
+      { label: 'Low risk', data: [45020, 17619, 14692, 8284], backgroundColor: '#B5D4F4' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+      y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 }, callback: v => (v/1000).toFixed(0) + 'K' } }
+    }
+  }
+});
+</script>
